@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barista Coffee - Visual Menu</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* --- UI/UX GRAPHIC DESIGN THEME (GREEN EDITION) --- */
+        :root {
+            --primary: #1b4d3e;   /* Deep Forest Green */
+            --primary-light: #2d6a55;
+            --accent: #d4a373;    /* Latte/Wood Brown */
+            --bg-color: #f7f9f7;  /* Very Pale Mint/Cream */
+            --white: #ffffff;
+            --text-dark: #1a2f25;
+            --success: #2e7d32;
+            --gold: #ffb300;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            color: var(--text-dark);
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR (RECEIPT) --- */
+        .sidebar {
+            width: 380px;
+            background-color: var(--white);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.05);
+            z-index: 20;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .brand-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            padding: 25px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent);
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .lang-select {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.15);
+            color: white;
+            font-size: 0.8rem;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: 0.2s;
+        }
+        .lang-select:hover { background: rgba(255,255,255,0.25); }
+        .lang-select option { color: var(--text-dark); }
+
+        .logo-svg { 
+            width: 70px; height: 70px; 
+            fill: var(--white); 
+            margin-bottom: 8px; 
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
+        }
+        
+        .brand-title { 
+            font-size: 1.6rem; font-weight: 800; letter-spacing: 1px; margin: 0; 
+            text-transform: uppercase; font-family: 'Georgia', serif;
+        }
+        .brand-subtitle { font-size: 0.85rem; opacity: 0.9; font-weight: 300; letter-spacing: 0.5px; font-style: italic; }
+
+        /* CUSTOMER INPUT */
+        .bill-header {
+            padding: 20px;
+            background: #ffffff;
+            border-bottom: 1px dashed #d1d5db;
+        }
+        
+        .name-input {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            color: var(--primary);
+            transition: 0.2s;
+            background: #fcfcfc;
+        }
+        .name-input:focus { border-color: var(--primary); outline: none; background: #fff; }
+
+        .receipt-area {
+            flex: 1;
+            padding: 15px 25px;
+            background: #fff;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dotted #e5e7eb;
+            padding: 10px 0;
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+        .receipt-item span:last-child { font-weight: bold; color: var(--text-dark); }
+
+        .total-area {
+            padding: 25px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        /* BUTTONS */
+        .btn-checkout {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(27, 77, 62, 0.2);
+            letter-spacing: 0.5px;
+        }
+        .btn-checkout:hover { 
+            transform: translateY(-2px); 
+            background: var(--primary-light);
+            box-shadow: 0 6px 15px rgba(27, 77, 62, 0.3);
+        }
+
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; display: none; }
+        .btn-pay {
+            padding: 14px; border: none; border-radius: 10px; font-weight: 600; 
+            cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: 0.2s;
+        }
+        .pay-online { background: #6366f1; }
+        .pay-cash { background: var(--success); }
+        .btn-download { background: var(--text-dark); }
+        .btn-share { background: #0ea5e9; }
+        .btn-pay:hover { opacity: 0.9; transform: scale(1.02); }
+
+        /* RATING */
+        .rating-box {
+            display: none; 
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+            text-align: center;
+        }
+        .rating-title { font-size: 0.9rem; color: #888; margin-bottom: 8px; font-weight: 600; }
+        .stars { font-size: 1.8rem; color: #d1d5db; cursor: pointer; display: flex; justify-content: center; gap: 8px; }
+        .stars i { transition: color 0.2s, transform 0.1s; }
+        .stars i:hover { transform: scale(1.2); }
+        .stars i.active { color: var(--gold); }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        h3 { margin: 0; font-size: 1.3rem; color: var(--primary); border-left: 4px solid var(--accent); padding-left: 12px; }
+
+        /* --- VISUAL MENU GRID (NEW STYLES) --- */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+            height: 50%;
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .menu-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            cursor: pointer;
+            transition: all 0.25s;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .menu-card:hover { 
+            transform: translateY(-5px); 
+            border-color: var(--primary);
+            box-shadow: 0 10px 20px rgba(27, 77, 62, 0.15);
+        }
+        
+        .menu-img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            background-color: #f0f0f0; /* Placeholder color */
+        }
+
+        .menu-name { font-weight: 700; font-size: 1rem; color: var(--text-dark); margin-bottom: 5px; }
+        .menu-price { 
+            background: #ecfdf5; 
+            color: var(--primary); 
+            font-weight: 700; 
+            font-size: 0.9rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        /* CHAT SECTION */
+        .chat-section {
+            flex: 1;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .msg { 
+            padding: 12px 18px; 
+            border-radius: 18px; 
+            max-width: 80%; 
+            font-size: 0.95rem; 
+            line-height: 1.5; 
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .bot-msg { background: var(--white); color: var(--text-dark); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #f0f0f0; }
+        .user-msg { background: var(--primary); color: var(--white); align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        .chat-controls {
+            padding: 20px;
+            background: var(--white);
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        #voiceBtn {
+            width: 50px; height: 50px; 
+            border-radius: 50%; border: none; 
+            background: #edf2f7; color: var(--primary); 
+            cursor: pointer; display: flex; align-items: center; justify-content: center; 
+            font-size: 1.2rem; transition: 0.2s;
+        }
+        #voiceBtn:hover { background: #e2e8f0; color: var(--primary-light); }
+        #voiceBtn.listening { background: #ef4444; color: white; animation: pulse 1.5s infinite; }
+
+        input { 
+            flex: 1; padding: 14px 20px; 
+            border-radius: 30px; border: 2px solid #edf2f7; 
+            outline: none; font-size: 1rem; transition: 0.2s;
+        }
+        input:focus { border-color: var(--primary); background: #fcfcfc; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand-header">
+            <select class="lang-select" id="langSelect" onchange="changeLanguage()">
+                <option value="en-IN">🇬🇧 English</option>
+                <option value="hi-IN">🇮🇳 हिंदी</option>
+            </select>
+            <svg class="logo-svg" viewBox="0 0 24 24">
+                <path d="M2,21H20V19H2M20,8H18V5H20M20,3H4V13A4,4 0 0,0 8,17H14A4,4 0 0,0 18,13V10H20A2,2 0 0,0 22,8V5C22,3.89 21.1,3 20,3Z" />
+            </svg>
+            <h1 class="brand-title">Barista Coffee</h1>
+            <div class="brand-subtitle">Premium Brews & Bites</div>
+        </div>
+
+        <div class="bill-header">
+            <input type="text" id="customerName" class="name-input" placeholder="Customer Name">
+        </div>
+
+        <div class="receipt-area" id="receiptList">
+            <div style="text-align:center; color:#9ca3af; margin-top:60px; font-style:italic;" id="emptyMsg">
+                Order tray is empty...
+            </div>
+        </div>
+
+        <div class="total-area">
+            <div class="total-row">
+                <span id="lblTotal">Total</span>
+                <span id="totalPrice">₹0.00</span>
+            </div>
+            
+            <button id="btnCheckout" class="btn-checkout" onclick="initiateCheckout()">
+                PROCEED TO PAY <i class="fas fa-arrow-right" style="margin-left:8px"></i>
+            </button>
+
+            <div id="paymentOptions" class="action-grid">
+                <button class="btn-pay pay-online" onclick="processPayment('Online')">
+                    <i class="fas fa-qrcode"></i> UPI / Pay
+                </button>
+                <button class="btn-pay pay-cash" onclick="processPayment('Cash')">
+                    <i class="fas fa-wallet"></i> Cash
+                </button>
+            </div>
+
+            <div id="finalActions" class="action-grid">
+                <button class="btn-pay btn-download" onclick="downloadReceipt()">
+                    <i class="fas fa-file-download"></i> Save
+                </button>
+                <button class="btn-pay btn-share" onclick="shareReceipt()">
+                    <i class="fas fa-share-nodes"></i> Share
+                </button>
+            </div>
+
+            <div id="ratingBox" class="rating-box">
+                <div class="rating-title" id="lblRate">Rate Your Experience</div>
+                <div class="stars">
+                    <i class="fas fa-star" onclick="submitRating(1)" onmouseover="highlightStars(1)" onmouseout="resetStars()"></i>
+                    <i class="fas fa-star" onclick="submitRating(2)" onmouseover="highlightStars(2)" onmouseout="resetStars()"></i>
+                    <i class="fas fa-star" onclick="submitRating(3)" onmouseover="highlightStars(3)" onmouseout="resetStars()"></i>
+                    <i class="fas fa-star" onclick="submitRating(4)" onmouseover="highlightStars(4)" onmouseout="resetStars()"></i>
+                    <i class="fas fa-star" onclick="submitRating(5)" onmouseover="highlightStars(5)" onmouseout="resetStars()"></i>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <h3 id="menuTitle">Barista Coffee Menu</h3>
+        <div class="menu-grid" id="menuContainer">
+            <!-- Items injected here -->
+        </div>
+
+        <!-- CHAT -->
+        <section class="chat-section">
+            <div class="chat-messages" id="chatWindow">
+                <div class="msg bot-msg" id="welcomeMsg">
+                    👋 Hello! Welcome to Barista Coffee. Tap the mic to order!
+                </div>
+            </div>
+            <div class="chat-controls">
+                <button id="voiceBtn" title="Hold to Speak"><i class="fas fa-microphone"></i></button>
+                <input type="text" id="userInput" placeholder="Ask for a Latte..." onkeypress="if(event.key === 'Enter') sendMsg()">
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- TRANSLATIONS ---
+        const LOCALE = {
+            'en-IN': {
+                welcome: "👋 Hello! Welcome to Barista Coffee. How can I help you?",
+                menuTitle: "Barista Coffee Menu",
+                emptyTray: "Order tray is empty...",
+                total: "Total Due",
+                checkout: "PROCEED TO PAY",
+                added: "Added",
+                notUnderstood: "I didn't catch that. Try 'One Latte'.",
+                paymentPrompt: "Select payment method:",
+                paidMsg: "Payment Verified. Receipt ready.",
+                voiceError: "Microphone access required.",
+                listening: "Listening...",
+                placeholderName: "Customer Name",
+                rateUs: "Rate Your Experience",
+                rateThx: "Thanks for your feedback!"
+            },
+            'hi-IN': {
+                welcome: "👋 नमस्ते! बरिस्ता कॉफी में आपका स्वागत है।",
+                menuTitle: "बरिस्ता कॉफी मेन्यू",
+                emptyTray: "ट्रे खाली है...",
+                total: "कुल राशि",
+                checkout: "भुगतान करें",
+                added: "जोड़ा गया",
+                notUnderstood: "समझ नहीं आया। कृपया 'एक चाय' कहें।",
+                paymentPrompt: "भुगतान का तरीका चुनें:",
+                paidMsg: "भुगतान सफल। रसीद तैयार है।",
+                voiceError: "माइक की अनुमति दें।",
+                listening: "सुन रहा हूँ...",
+                placeholderName: "ग्राहक का नाम",
+                rateUs: "अपने अनुभव को रेट करें",
+                rateThx: "प्रतिक्रिया के लिए धन्यवाद!"
+            }
+        };
+
+        let currentLang = 'en-IN';
+
+        // --- MENU DATA WITH IMAGES ---
+        // We use pollinations.ai to generate fresh images for each item based on description
+        const MENU_ITEMS = [
+            { id: 'chai', name: 'Masala Chai', price: 20, image: 'https://image.pollinations.ai/prompt/hot%20masala%20chai%20indian%20style%20glass%20cup?width=300&height=300&nologo=true', aliases: ['chai', 'tea', 'chaye'] },
+            { id: 'coffee', name: 'Filter Coffee', price: 30, image: 'https://image.pollinations.ai/prompt/south%20indian%20filter%20coffee%20steel%20tumbler?width=300&height=300&nologo=true', aliases: ['coffee', 'kafi', 'filter coffee'] },
+            { id: 'samosa', name: 'Samosa', price: 15, image: 'https://image.pollinations.ai/prompt/fresh%20fried%20samosa%20indian%20snack?width=300&height=300&nologo=true', aliases: ['samosa', 'samose'] },
+            { id: 'latte', name: 'Latte', price: 120, image: 'https://image.pollinations.ai/prompt/latte%20coffee%20art%20heart%20white%20cup?width=300&height=300&nologo=true', aliases: ['latte', 'late'] },
+            { id: 'cappuccino', name: 'Cappuccino', price: 130, image: 'https://image.pollinations.ai/prompt/cappuccino%20coffee%20foam%20cup?width=300&height=300&nologo=true', aliases: ['cappuccino'] },
+            { id: 'sandwich', name: 'Veg Sandwich', price: 80, image: 'https://image.pollinations.ai/prompt/grilled%20veg%20sandwich%20plate?width=300&height=300&nologo=true', aliases: ['sandwich'] },
+            { id: 'muffin', name: 'Choco Muffin', price: 90, image: 'https://image.pollinations.ai/prompt/chocolate%20muffin%20bakery?width=300&height=300&nologo=true', aliases: ['muffin', 'cake'] },
+            { id: 'banana', name: 'Fresh Banana', price: 10, image: 'https://image.pollinations.ai/prompt/fresh%20yellow%20banana%20fruit%20studio%20lighting?width=300&height=300&nologo=true', aliases: ['banana', 'kela', 'fruit'] },
+            { id: 'water', name: 'Water', price: 0, image: 'https://image.pollinations.ai/prompt/mineral%20water%20bottle%20glass?width=300&height=300&nologo=true', aliases: ['water', 'pani', 'paani'] }
+        ];
+
+        let order = [];
+        let total = 0;
+
+        // --- INITIALIZATION ---
+        const menuContainer = document.getElementById('menuContainer');
+        
+        function renderMenu() {
+            menuContainer.innerHTML = '';
+            MENU_ITEMS.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'menu-card';
+                div.onclick = () => handleInput(item.name);
+                div.innerHTML = `
+                    <img src="${item.image}" class="menu-img" alt="${item.name}" loading="lazy">
+                    <div class="menu-name">${item.name}</div>
+                    <div class="menu-price">₹${item.price}</div>
+                `;
+                menuContainer.appendChild(div);
+            });
+        }
+        renderMenu();
+
+        function changeLanguage() {
+            currentLang = document.getElementById('langSelect').value;
+            const txt = LOCALE[currentLang];
+            
+            document.getElementById('menuTitle').textContent = txt.menuTitle;
+            document.getElementById('lblTotal').textContent = txt.total;
+            document.getElementById('btnCheckout').innerHTML = `${txt.checkout} <i class="fas fa-arrow-right" style="margin-left:8px"></i>`;
+            document.getElementById('emptyMsg').textContent = txt.emptyTray;
+            document.getElementById('customerName').placeholder = txt.placeholderName;
+            document.getElementById('lblRate').textContent = txt.rateUs;
+            
+            addMsg(txt.welcome, 'bot');
+            speak(txt.welcome);
+        }
+
+        // --- CORE LOGIC ---
+        function updateReceipt() {
+            const list = document.getElementById('receiptList');
+            const txt = LOCALE[currentLang];
+            list.innerHTML = "";
+            
+            if(order.length === 0) {
+                list.innerHTML = `<div style="text-align:center; color:#9ca3af; margin-top:60px;">${txt.emptyTray}</div>`;
+            }
+            order.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'receipt-item';
+                div.innerHTML = `<span>${item.name}</span><span>₹${item.price}</span>`;
+                list.appendChild(div);
+            });
+            document.getElementById('totalPrice').innerText = "₹" + total;
+        }
+
+        function addMsg(text, sender) {
+            const div = document.createElement('div');
+            div.className = `msg ${sender === 'bot' ? 'bot-msg' : 'user-msg'}`;
+            div.innerHTML = text;
+            const win = document.getElementById('chatWindow');
+            win.appendChild(div);
+            win.scrollTop = win.scrollHeight;
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = currentLang; 
+                const voices = window.speechSynthesis.getVoices();
+                let voice = currentLang === 'hi-IN' ? voices.find(v => v.lang.includes('hi')) : voices.find(v => v.lang.includes('IN') || v.lang.includes('en-GB'));
+                if(voice) utterance.voice = voice;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function handleInput(text) {
+            const lower = text.toLowerCase();
+            const txt = LOCALE[currentLang];
+            let response = "";
+            let foundSomething = false;
+
+            if (lower.includes('checkout') || lower.includes('bill') || lower.includes('done')) {
+                initiateCheckout();
+                return;
+            }
+
+            let newItems = [];
+            MENU_ITEMS.forEach(item => {
+                const match = item.aliases.some(alias => lower.includes(alias)) || lower.includes(item.name.toLowerCase());
+                if (match) {
+                    order.push(item);
+                    total += item.price;
+                    newItems.push(item.name);
+                    foundSomething = true;
+                }
+            });
+
+            if (foundSomething) {
+                updateReceipt();
+                response = `${txt.added}: ${newItems.join(', ')}`;
+            } else {
+                response = txt.notUnderstood;
+            }
+            
+            addMsg(response, 'bot');
+            speak(response);
+        }
+
+        function sendMsg() {
+            const input = document.getElementById('userInput');
+            const val = input.value.trim();
+            if(val) {
+                addMsg(val, 'user');
+                handleInput(val);
+                input.value = "";
+            }
+        }
+
+        function initiateCheckout() {
+            if(total === 0) {
+                addMsg(LOCALE[currentLang].emptyTray, 'bot');
+                return;
+            }
+            const txt = LOCALE[currentLang];
+            addMsg(txt.paymentPrompt, 'bot');
+            speak(txt.paymentPrompt);
+            document.getElementById('btnCheckout').style.display = 'none';
+            document.getElementById('paymentOptions').style.display = 'grid';
+            document.getElementById('ratingBox').style.display = 'none'; 
+        }
+
+        function processPayment(method) {
+            const txt = LOCALE[currentLang];
+            const successMsg = `${method === 'Online' ? 'UPI' : 'Cash'} - ₹${total}`;
+            addMsg(successMsg, 'user');
+            
+            setTimeout(() => {
+                addMsg(txt.paidMsg, 'bot');
+                speak(txt.paidMsg);
+                document.getElementById('paymentOptions').style.display = 'none';
+                document.getElementById('finalActions').style.display = 'grid';
+                document.getElementById('ratingBox').style.display = 'block'; 
+            }, 800);
+        }
+
+        // --- RATING SYSTEM ---
+        let userRating = 0;
+        
+        function highlightStars(n) {
+            const stars = document.querySelectorAll('.stars i');
+            stars.forEach((star, index) => {
+                if (index < n) star.classList.add('active');
+                else star.classList.remove('active');
+            });
+        }
+
+        function resetStars() {
+            if (userRating === 0) {
+                const stars = document.querySelectorAll('.stars i');
+                stars.forEach(star => star.classList.remove('active'));
+            } else {
+                highlightStars(userRating);
+            }
+        }
+
+        function submitRating(n) {
+            userRating = n;
+            highlightStars(n);
+            const txt = LOCALE[currentLang];
+            
+            let response = txt.rateThx;
+            if (n === 5) response = "Wow! 5 Stars! We are thrilled you liked it! 🌟";
+            else if (n <= 2) response = "We're sorry it wasn't perfect. We'll improve! 😔";
+            else response = "Thanks for rating us! 😊";
+            
+            addMsg(response, 'bot');
+            speak(response);
+        }
+
+        function downloadReceipt() {
+            const name = document.getElementById('customerName').value || "Guest";
+            let receiptText = `--- BARISTA COFFEE RECEIPT ---\nCustomer: ${name}\nDate: ${new Date().toLocaleString()}\n-----------------------------\n`;
+            order.forEach(item => receiptText += `${item.name}: ₹${item.price}\n`);
+            receiptText += `\nTOTAL: ₹${total}\n-----------------------------\nThank you!`;
+            
+            const blob = new Blob([receiptText], { type: "text/plain" });
+            const anchor = document.createElement("a");
+            anchor.href = URL.createObjectURL(blob);
+            anchor.download = `Receipt-${name}.txt`;
+            anchor.click();
+            addMsg(`Saved Receipt 📥`, 'bot');
+        }
+
+        async function shareReceipt() {
+            const name = document.getElementById('customerName').value || "Guest";
+            let receiptText = `Barista Coffee Bill for ${name}: ₹${total}`;
+            try {
+                await navigator.share({ title: 'Bill', text: receiptText });
+            } catch (err) {
+                navigator.clipboard.writeText(receiptText);
+                addMsg("Copied to Clipboard 📋", 'bot');
+            }
+        }
+
+        // --- VOICE RECOGNITION ---
+        const voiceBtn = document.getElementById('voiceBtn');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if(SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            
+            voiceBtn.onclick = () => {
+                recognition.lang = currentLang;
+                try { recognition.start(); } catch(e) {}
+            };
+
+            recognition.onstart = () => {
+                voiceBtn.classList.add('listening');
+                document.getElementById('userInput').placeholder = LOCALE[currentLang].listening;
+            };
+
+            recognition.onresult = (event) => {
+                const t = event.results[0][0].transcript;
+                addMsg(t, 'user');
+                handleInput(t);
+            };
+
+            recognition.onend = () => {
+                voiceBtn.classList.remove('listening');
+                document.getElementById('userInput').placeholder = "Ask for a Latte...";
+            };
+        } else {
+            voiceBtn.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
